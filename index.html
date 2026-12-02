@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta id="theme-color-meta" name="theme-color" content="#0B1220" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Mi Plata" />
+  <meta name="description" content="Finanzas personales 100% locales en pesos argentinos: ingresos, techo de gasto mensual y ahorro automático." />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>Mi Plata — Finanzas Personales</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Mi Plata</span>
+      </div>
+
+      <div class="month-nav" role="group" aria-label="Selector de mes">
+        <button id="prev-month-btn" class="icon-btn" type="button" aria-label="Mes anterior">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+        <button id="current-month-btn" class="month-label-btn" type="button" title="Volver al mes actual">
+          Diciembre 2026
+        </button>
+        <button id="next-month-btn" class="icon-btn" type="button" aria-label="Mes siguiente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <button id="privacy-toggle-btn" class="icon-btn privacy-btn" type="button" aria-label="Ocultar o mostrar montos" title="Ocultar montos">
+        <svg id="privacy-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+        <svg id="privacy-icon-closed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        </svg>
+      </button>
+    </header>
+
+    <main id="main-content" class="main-content" aria-live="polite"></main>
+
+    <nav class="tabbar" aria-label="Navegación principal">
+      <div class="tabbar-inner">
+        <button class="tab-btn active" type="button" data-tab="home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Inicio</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="movements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <line x1="3" y1="6" x2="3.01" y2="6"></line>
+            <line x1="3" y1="12" x2="3.01" y2="12"></line>
+            <line x1="3" y1="18" x2="3.01" y2="18"></line>
+          </svg>
+          <span>Movimientos</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="investments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>Inversiones</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="savings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+          </svg>
+          <span>Ahorro</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Ajustes</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modal: Add / Edit Transaction -->
+  <div id="tx-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="tx-modal-title" inert>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="tx-modal-title" class="sheet-title">Nuevo movimiento</h2>
+        <button id="tx-modal-close" class="icon-btn" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="tx-form" class="form-stack" novalidate>
+        <div class="segmented" role="group" aria-label="Tipo de movimiento">
+          <button type="button" class="segmented-btn active" data-tx-type="expense">Gasto</button>
+          <button type="button" class="segmented-btn" data-tx-type="income">Ingreso</button>
+          <button type="button" class="segmented-btn" data-tx-type="investment">Inversión</button>
+        </div>
+
+        <div id="tx-investment-origin-group" class="hidden">
+          <span class="field-label">Origen de la inversión</span>
+          <div class="segmented two-col" role="group" aria-label="Origen de la inversión">
+            <button type="button" class="segmented-btn active" data-inv-origin="current">Con plata del mes</button>
+            <button type="button" class="segmented-btn" data-inv-origin="prior">Inversión previa</button>
+          </div>
+          <p id="tx-investment-origin-hint" class="origin-hint">
+            Descuenta del dinero disponible de este mes (no cuenta como gasto ni ahorro).
+          </p>
+        </div>
+
+        <div>
+          <label class="field-label" for="tx-amount">Monto en ARS</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input
+              id="tx-amount"
+              class="amount-input tabular"
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              autocomplete="off"
+            />
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="quick-chip" data-add-amount="1000">+$1.000</button>
+            <button type="button" class="quick-chip" data-add-amount="5000">+$5.000</button>
+            <button type="button" class="quick-chip" data-add-amount="10000">+$10.000</button>
+            <button type="button" class="quick-chip" data-add-amount="50000">+$50.000</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">Categoría</span>
+          <div id="tx-category-grid" class="cat-grid"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="tx-date">Fecha</label>
+          <input id="tx-date" class="text-input" type="date" required />
+        </div>
+
+        <div>
+          <label class="field-label" for="tx-note">Nota (opcional)</label>
+          <input id="tx-note" class="text-input" type="text" maxlength="140" placeholder="Ej: Supermercado, alquiler, sueldo..." />
+        </div>
+
+        <label id="tx-recurring-wrap" class="checkbox-row">
+          <input id="tx-recurring" type="checkbox" />
+          <span>Movimiento fijo mensual (para copiarlo fácil el próximo mes)</span>
+        </label>
+
+        <div id="tx-form-error" class="form-error"></div>
+
+        <button id="tx-submit-btn" class="btn btn-primary btn-block" type="submit">Guardar movimiento</button>
+        <button id="tx-delete-btn" class="btn btn-danger-soft btn-block hidden" type="button">Eliminar movimiento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Spending Cap -->
+  <div id="cap-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="cap-modal-title" inert>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="cap-modal-title" class="sheet-title">Techo de gasto mensual</h2>
+        <button id="cap-modal-close" class="icon-btn" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="cap-form" class="form-stack" novalidate>
+        <p class="card-subtitle">
+          Todo ingreso que supere este techo se separa automáticamente como <strong>ahorro para guardar</strong>.
+        </p>
+
+        <div>
+          <label class="field-label" for="cap-amount">Techo mensual en ARS</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input
+              id="cap-amount"
+              class="amount-input tabular"
+              type="text"
+              inputmode="decimal"
+              placeholder="600.000"
+              autocomplete="off"
+            />
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="quick-chip" data-cap-add="50000">+$50.000</button>
+            <button type="button" class="quick-chip" data-cap-add="100000">+$100.000</button>
+            <button type="button" class="quick-chip" data-cap-add="250000">+$250.000</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label">¿Dónde aplicar este techo?</span>
+          <div class="segmented two-col" role="group" aria-label="Alcance del techo">
+            <button type="button" class="segmented-btn active" data-cap-scope="default">Todos los meses</button>
+            <button type="button" class="segmented-btn" data-cap-scope="month">Solo este mes</button>
+          </div>
+        </div>
+
+        <div id="cap-form-error" class="form-error"></div>
+
+        <button class="btn btn-primary btn-block" type="submit">Guardar techo</button>
+        <button id="cap-reset-month-btn" class="btn btn-secondary btn-block hidden" type="button">
+          Usar el techo predeterminado en este mes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
