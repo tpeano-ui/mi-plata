@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-plata-cache-v5';
+const CACHE_NAME = 'mi-plata-cache-v6';
 
 const APP_ASSETS = [
   './',

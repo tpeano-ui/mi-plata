@@ -6,6 +6,7 @@ export const EXPENSE_CATEGORIES = [
   { id: 'salud', label: 'Salud', emoji: '💊', color: '#EF4444' },
   { id: 'compras', label: 'Compras', emoji: '🛍️', color: '#8B5CF6' },
   { id: 'suscripciones', label: 'Suscripciones', emoji: '📱', color: '#06B6D4' },
+  { id: 'deuda_pagada', label: 'Pago de deuda', emoji: '💸', color: '#F97316' },
   { id: 'otros', label: 'Otros', emoji: '📦', color: '#64748B' },
 ];
 
@@ -13,6 +14,7 @@ export const INCOME_CATEGORIES = [
   { id: 'sueldo', label: 'Sueldo', emoji: '💼', color: '#10B981' },
   { id: 'freelance', label: 'Freelance / Extra', emoji: '💻', color: '#3B82F6' },
   { id: 'rendimientos', label: 'Rendimientos', emoji: '📈', color: '#8B5CF6' },
+  { id: 'deuda_cobrada', label: 'Deuda cobrada', emoji: '🤝', color: '#10B981' },
   { id: 'otros', label: 'Otros', emoji: '💵', color: '#64748B' },
 ];
 
@@ -476,5 +478,59 @@ export function calculateSavingsHistory(state, today = new Date()) {
     totalIncomeAllTime: roundARS(totalIncomeAllTime),
     totalExpensesAllTime: roundARS(totalExpensesAllTime),
     months,
+  };
+}
+
+/**
+ * Computes global debts summary (not filtered by month).
+ */
+export function calculateDebtsSummary(state) {
+  const debts = [...(state.debts || [])].sort(
+    (a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt)
+  );
+
+  const pendingDebts = [];
+  const pendingReceivables = [];
+  const pendingPayables = [];
+  const settledDebts = [];
+
+  let totalReceivablePending = 0;
+  let totalPayablePending = 0;
+
+  for (const debt of debts) {
+    if (debt.status === 'settled') {
+      settledDebts.push(debt);
+    } else {
+      pendingDebts.push(debt);
+      if (debt.direction === 'receivable') {
+        pendingReceivables.push(debt);
+        totalReceivablePending += debt.amount;
+      } else {
+        pendingPayables.push(debt);
+        totalPayablePending += debt.amount;
+      }
+    }
+  }
+
+  settledDebts.sort(
+    (a, b) =>
+      (b.settledAt || b.date).localeCompare(a.settledAt || a.date) ||
+      b.createdAt.localeCompare(a.createdAt)
+  );
+
+  totalReceivablePending = roundARS(totalReceivablePending);
+  totalPayablePending = roundARS(totalPayablePending);
+  const netPending = roundARS(totalReceivablePending - totalPayablePending);
+
+  return {
+    totalReceivablePending,
+    totalPayablePending,
+    netPending,
+    pendingDebts,
+    pendingReceivables,
+    pendingPayables,
+    settledDebts,
+    pendingCount: pendingDebts.length,
+    settledCount: settledDebts.length,
   };
 }

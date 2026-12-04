@@ -26,6 +26,7 @@ import {
   getEffectiveMonthCap,
   calculateMonthSummary,
   calculateInvestmentsSummary,
+  calculateDebtsSummary,
   calculateSavingsHistory,
 } from './finance.js';
 
@@ -35,6 +36,7 @@ let selectedMonth = lastKnownTodayMonth;
 let activeTab = 'home';
 let movementFilter = 'all';
 let movementSearch = '';
+let debtFilter = 'pending';
 let pendingClearConfirm = false;
 let clearConfirmTimer = null;
 
@@ -47,6 +49,10 @@ let modalInvIsPrior = false;
 // Cap modal state
 let modalCapScope = 'default';
 
+// Debt modal state
+let editingDebtId = null;
+let modalDebtDir = 'receivable';
+
 const mainEl = document.getElementById('main-content');
 const themeColorMeta = document.getElementById('theme-color-meta');
 const colorSchemeMql = window.matchMedia('(prefers-color-scheme: dark)');
@@ -57,7 +63,7 @@ const nextMonthBtn = document.getElementById('next-month-btn');
 const privacyToggleBtn = document.getElementById('privacy-toggle-btn');
 const privacyIconOpen = document.getElementById('privacy-icon-open');
 const privacyIconClosed = document.getElementById('privacy-icon-closed');
-const tabBtns = Array.from(document.querySelectorAll('.tab-btn'));
+const tabBtns = Array.from(document.querySelectorAll('[data-tab]'));
 
 // Transaction modal elements
 const txModal = document.getElementById('tx-modal');
@@ -86,6 +92,21 @@ const capAmountInput = document.getElementById('cap-amount');
 const capScopeBtns = Array.from(document.querySelectorAll('[data-cap-scope]'));
 const capFormError = document.getElementById('cap-form-error');
 const capResetMonthBtn = document.getElementById('cap-reset-month-btn');
+
+// Debt modal elements
+const debtModal = document.getElementById('debt-modal');
+const debtModalTitle = document.getElementById('debt-modal-title');
+const debtModalClose = document.getElementById('debt-modal-close');
+const debtForm = document.getElementById('debt-form');
+const debtDirBtns = Array.from(document.querySelectorAll('[data-debt-dir]'));
+const debtDirHint = document.getElementById('debt-dir-hint');
+const debtPersonInput = document.getElementById('debt-person');
+const debtAmountInput = document.getElementById('debt-amount');
+const debtDateInput = document.getElementById('debt-date');
+const debtNoteInput = document.getElementById('debt-note');
+const debtFormError = document.getElementById('debt-form-error');
+const debtSubmitBtn = document.getElementById('debt-submit-btn');
+const debtDeleteBtn = document.getElementById('debt-delete-btn');
 
 const toastEl = document.getElementById('toast');
 let toastTimer = null;
@@ -248,6 +269,8 @@ function renderHome() {
         ? 'Ingresos por encima del techo'
         : 'Se guarda lo que supere el techo';
 
+  const debtsSummary = calculateDebtsSummary(state);
+
   const recentTxs = (state.transactions || [])
     .filter((tx) => tx.date.startsWith(`${selectedMonth}-`) && !(tx.type === 'investment' && tx.isPrior))
     .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt))
@@ -371,6 +394,19 @@ function renderHome() {
       </button>
     ` : ''}
 
+    ${debtsSummary.pendingCount > 0 ? `
+      <button id="go-debts-btn" class="metric-card tappable" type="button">
+        <div class="metric-label">
+          <span>Deudas pendientes (${debtsSummary.pendingCount})</span>
+          <span class="text-link-btn">Ver deudas</span>
+        </div>
+        <div class="metric-sub tabular">
+          Me deben: <strong style="color: var(--income);">${fmt(debtsSummary.totalReceivablePending)}</strong>
+          · Debo: <strong style="color: var(--expense);">${fmt(debtsSummary.totalPayablePending)}</strong>
+        </div>
+      </button>
+    ` : ''}
+
     <section class="quick-actions">
       <button id="quick-expense-btn" class="btn btn-expense" type="button">+ Cargar gasto</button>
       <button id="quick-income-btn" class="btn btn-income" type="button">+ Cargar ingreso</button>
@@ -488,6 +524,134 @@ function renderMovements() {
     </section>
 
     <div id="movements-results" class="form-stack">${buildMovementsListHtml()}</div>
+  `;
+}
+
+function formatDateDMY(dateStr) {
+  if (!isValidISODate(dateStr)) return '';
+  return `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}/${dateStr.slice(0, 4)}`;
+}
+
+function renderDebtCard(debt) {
+  const isReceivable = debt.direction === 'receivable';
+  const dirLabel = isReceivable ? 'Me debe' : 'Le debo';
+  const dateLabel = formatDateDMY(debt.date);
+  const noteLine = debt.note ? `${esc(debt.note)} · ${esc(dateLabel)}` : esc(dateLabel);
+
+  if (debt.status === 'settled') {
+    const settledDate = formatDateDMY(debt.settledAt || debt.date);
+    const settledText = isReceivable
+      ? `Cobrada el ${settledDate}`
+      : `Pagada el ${settledDate}`;
+    return `
+      <article class="debt-card settled">
+        <div class="debt-card-top">
+          <div class="debt-card-info">
+            <div class="debt-person-row">
+              <span class="debt-person">${esc(debt.person)}</span>
+              <span class="debt-badge ${debt.direction}">${dirLabel}</span>
+            </div>
+            <div class="tx-meta">${esc(settledText)}${debt.note ? ` · ${esc(debt.note)}` : ''}</div>
+          </div>
+          <div class="debt-amount tabular ${debt.direction}">${fmt(debt.amount)}</div>
+        </div>
+        <div class="debt-card-actions">
+          <button type="button" class="btn btn-secondary" data-unsettle-debt="${esc(debt.id)}">Deshacer</button>
+          <button type="button" class="btn btn-danger-soft" data-remove-settled-debt="${esc(debt.id)}">Eliminar</button>
+        </div>
+      </article>
+    `;
+  }
+
+  return `
+    <article class="debt-card">
+      <button type="button" class="debt-card-top" data-edit-debt="${esc(debt.id)}">
+        <div class="debt-card-info">
+          <div class="debt-person-row">
+            <span class="debt-person">${esc(debt.person)}</span>
+            <span class="debt-badge ${debt.direction}">${dirLabel}</span>
+          </div>
+          <div class="tx-meta">${noteLine}</div>
+        </div>
+        <div class="debt-amount tabular ${debt.direction}">${fmt(debt.amount)}</div>
+      </button>
+      <div class="debt-card-actions">
+        <button
+          type="button"
+          class="btn ${isReceivable ? 'btn-income' : 'btn-expense'}"
+          data-settle-debt="${esc(debt.id)}"
+        >
+          ${isReceivable ? '✓ Cobrada' : '✓ Pagada'}
+        </button>
+      </div>
+    </article>
+  `;
+}
+
+function renderDebts() {
+  const debts = calculateDebtsSummary(state);
+
+  let visibleDebts;
+  if (debtFilter === 'receivable') visibleDebts = debts.pendingReceivables;
+  else if (debtFilter === 'payable') visibleDebts = debts.pendingPayables;
+  else if (debtFilter === 'settled') visibleDebts = debts.settledDebts;
+  else visibleDebts = debts.pendingDebts;
+
+  const netPrefix = debts.netPending > 0 ? '+ ' : '';
+  const statusBadgeText =
+    debts.pendingCount === 0
+      ? 'Al día'
+      : `${debts.pendingCount} pendiente${debts.pendingCount === 1 ? '' : 's'}`;
+  const statusBadgeClass =
+    debts.pendingCount === 0
+      ? 'ok'
+      : debts.netPending < 0
+        ? 'danger'
+        : 'neutral';
+
+  const emptyMessage =
+    debtFilter === 'settled'
+      ? 'Todavía no marcaste ninguna deuda como cobrada o pagada.'
+      : debtFilter === 'receivable'
+        ? 'Nadie te debe plata en este momento.'
+        : debtFilter === 'payable'
+          ? 'No tenés deudas pendientes por pagar.'
+          : 'No tenés deudas pendientes.';
+
+  const listHtml = visibleDebts.length
+    ? `<div class="debt-list">${visibleDebts.map(renderDebtCard).join('')}</div>`
+    : `<div class="card empty-state">${emptyMessage}</div>`;
+
+  mainEl.innerHTML = `
+    <section class="hero-card debt-hero">
+      <div class="hero-top">
+        <span class="hero-label">Balance de deudas</span>
+        <span class="status-badge ${statusBadgeClass}">${statusBadgeText}</span>
+      </div>
+      <div class="hero-amount tabular ${debts.netPending < 0 ? 'negative' : ''}">
+        ${netPrefix}${fmt(debts.netPending)}
+      </div>
+      <div class="hero-meta-row">
+        <span class="hero-pill tabular">Me deben: ${fmt(debts.totalReceivablePending)}</span>
+        <span class="hero-pill tabular">Debo: ${fmt(debts.totalPayablePending)}</span>
+      </div>
+      <div class="hero-hint">
+        Al marcar <strong>Cobrada</strong> se suma a tu plata del mes; al marcar <strong>Pagada</strong> se debita de tu disponible para gastar.
+      </div>
+    </section>
+
+    <button id="quick-debt-btn" class="btn btn-primary btn-block" type="button">+ Agregar deuda</button>
+
+    <section class="filter-bar">
+      <div class="chip-row">
+        <button type="button" class="chip ${debtFilter === 'pending' ? 'active' : ''}" data-debt-filter="pending">Pendientes (${debts.pendingCount})</button>
+        <button type="button" class="chip ${debtFilter === 'receivable' ? 'active' : ''}" data-debt-filter="receivable">Me deben (${debts.pendingReceivables.length})</button>
+        <button type="button" class="chip ${debtFilter === 'payable' ? 'active' : ''}" data-debt-filter="payable">Debo (${debts.pendingPayables.length})</button>
+        <button type="button" class="chip ${debtFilter === 'settled' ? 'active' : ''}" data-debt-filter="settled">Saldadas (${debts.settledCount})</button>
+      </div>
+    </section>
+
+    ${listHtml}
   `;
 }
 
@@ -758,7 +922,7 @@ function render() {
   applyThemeAndPrivacy();
   currentMonthBtn.textContent = formatMonthLabel(selectedMonth);
   if (monthNavEl) {
-    monthNavEl.classList.toggle('dimmed', activeTab === 'investments');
+    monthNavEl.classList.toggle('dimmed', activeTab === 'investments' || activeTab === 'debts');
   }
 
   tabBtns.forEach((btn) => {
@@ -767,6 +931,7 @@ function render() {
 
   if (activeTab === 'home') renderHome();
   else if (activeTab === 'movements') renderMovements();
+  else if (activeTab === 'debts') renderDebts();
   else if (activeTab === 'investments') renderInvestments();
   else if (activeTab === 'savings') renderSavings();
   else renderSettings();
@@ -837,13 +1002,16 @@ function updateTxTypeButtons() {
 function syncModalLock() {
   const txOpen = txModal.classList.contains('open');
   const capOpen = capModal.classList.contains('open');
+  const debtOpen = debtModal.classList.contains('open');
 
   txModal.inert = !txOpen;
   txModal.setAttribute('aria-hidden', String(!txOpen));
   capModal.inert = !capOpen;
   capModal.setAttribute('aria-hidden', String(!capOpen));
+  debtModal.inert = !debtOpen;
+  debtModal.setAttribute('aria-hidden', String(!debtOpen));
 
-  document.body.style.overflow = txOpen || capOpen ? 'hidden' : '';
+  document.body.style.overflow = txOpen || capOpen || debtOpen ? 'hidden' : '';
 }
 
 function openTxModal({ mode = 'create', type = 'expense', tx = null } = {}) {
@@ -928,6 +1096,100 @@ function closeCapModal() {
   if (!capModal.classList.contains('open')) return;
   capModal.classList.remove('open');
   syncModalLock();
+}
+
+function updateDebtDirUI() {
+  const isReceivable = modalDebtDir === 'receivable';
+  debtDirBtns.forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.debtDir === modalDebtDir);
+  });
+  debtDirHint.innerHTML = isReceivable
+    ? 'Cuando la marques como <strong>Cobrada</strong>, se sumará a tu dinero del mes.'
+    : 'Cuando la marques como <strong>Pagada</strong>, se debitará de tu disponible para gastar.';
+  debtSubmitBtn.className = `btn btn-block ${isReceivable ? 'btn-income' : 'btn-expense'}`;
+  debtSubmitBtn.textContent = editingDebtId ? 'Guardar cambios' : 'Guardar deuda';
+}
+
+function openDebtModal({ mode = 'create', debt = null } = {}) {
+  debtFormError.textContent = '';
+
+  if (mode === 'edit' && debt) {
+    editingDebtId = debt.id;
+    modalDebtDir = debt.direction;
+    debtModalTitle.textContent = 'Editar deuda';
+    debtPersonInput.value = debt.person;
+    debtAmountInput.value = formatInputARS(debt.amount);
+    debtDateInput.value = debt.date;
+    debtNoteInput.value = debt.note || '';
+    debtDeleteBtn.classList.remove('hidden');
+  } else {
+    editingDebtId = null;
+    modalDebtDir = debtFilter === 'payable' ? 'payable' : 'receivable';
+    debtModalTitle.textContent = 'Nueva deuda';
+    debtPersonInput.value = '';
+    debtAmountInput.value = '';
+    debtDateInput.value = getLocalDateISO(new Date());
+    debtNoteInput.value = '';
+    debtDeleteBtn.classList.add('hidden');
+  }
+
+  updateDebtDirUI();
+  debtModal.classList.add('open');
+  syncModalLock();
+  setTimeout(() => debtPersonInput.focus(), 120);
+}
+
+function closeDebtModal() {
+  if (!debtModal.classList.contains('open')) return;
+  debtModal.classList.remove('open');
+  syncModalLock();
+}
+
+function settleDebt(debtId) {
+  const debt = (state.debts || []).find((d) => d.id === debtId);
+  if (!debt || debt.status === 'settled') return;
+
+  const isReceivable = debt.direction === 'receivable';
+  const todayISO = getLocalDateISO(new Date());
+  const txId = generateId();
+  const notePrefix = isReceivable ? 'Cobro deuda' : 'Pago deuda';
+  const txNote = `${notePrefix}: ${debt.person}${debt.note ? ` — ${debt.note}` : ''}`.slice(0, 140);
+
+  state.transactions.push({
+    id: txId,
+    type: isReceivable ? 'income' : 'expense',
+    amount: debt.amount,
+    category: isReceivable ? 'deuda_cobrada' : 'deuda_pagada',
+    note: txNote,
+    date: todayISO,
+    recurring: false,
+    isPrior: false,
+    createdAt: new Date().toISOString(),
+  });
+
+  debt.status = 'settled';
+  debt.settledAt = todayISO;
+  debt.settledTxId = txId;
+
+  persistAndRender(
+    isReceivable
+      ? `Cobrada: +${fmt(debt.amount)} sumado a tu plata`
+      : `Pagada: −${fmt(debt.amount)} debitado de tu disponible`
+  );
+}
+
+function unsettleDebt(debtId) {
+  const debt = (state.debts || []).find((d) => d.id === debtId);
+  if (!debt || debt.status !== 'settled') return;
+
+  if (debt.settledTxId) {
+    state.transactions = state.transactions.filter((t) => t.id !== debt.settledTxId);
+  }
+  debt.status = 'pending';
+  debt.settledAt = null;
+  debt.settledTxId = null;
+
+  persistAndRender('Deuda reabierta y movimiento revertido');
 }
 
 function downloadFile(filename, content, mimeType) {
@@ -1032,6 +1294,38 @@ mainEl.addEventListener('click', (e) => {
   if (target.id === 'go-investments-btn') {
     activeTab = 'investments';
     render();
+    return;
+  }
+  if (target.id === 'go-debts-btn') {
+    activeTab = 'debts';
+    render();
+    return;
+  }
+  if (target.id === 'quick-debt-btn') {
+    openDebtModal({ mode: 'create' });
+    return;
+  }
+  if (target.dataset.debtFilter) {
+    debtFilter = target.dataset.debtFilter;
+    render();
+    return;
+  }
+  if (target.dataset.editDebt) {
+    const debt = (state.debts || []).find((d) => d.id === target.dataset.editDebt);
+    if (debt && debt.status !== 'settled') openDebtModal({ mode: 'edit', debt });
+    return;
+  }
+  if (target.dataset.settleDebt) {
+    settleDebt(target.dataset.settleDebt);
+    return;
+  }
+  if (target.dataset.unsettleDebt) {
+    unsettleDebt(target.dataset.unsettleDebt);
+    return;
+  }
+  if (target.dataset.removeSettledDebt) {
+    state.debts = (state.debts || []).filter((d) => d.id !== target.dataset.removeSettledDebt);
+    persistAndRender('Deuda eliminada del historial');
     return;
   }
   if (target.id === 'onboarding-cap-btn' || target.id === 'edit-cap-card-btn') {
@@ -1353,10 +1647,104 @@ capResetMonthBtn.addEventListener('click', () => {
   persistAndRender('Se restauró el techo predeterminado para este mes');
 });
 
+// Debt Modal Events
+debtModalClose.addEventListener('click', closeDebtModal);
+debtModal.addEventListener('click', (e) => {
+  if (e.target === debtModal) closeDebtModal();
+});
+
+debtDirBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    modalDebtDir = btn.dataset.debtDir;
+    updateDebtDirUI();
+  });
+});
+
+debtModal.addEventListener('click', (e) => {
+  const chip = e.target.closest('[data-debt-add]');
+  if (!chip) return;
+  const delta = Number(chip.dataset.debtAdd);
+  const current = parseARSAmount(debtAmountInput.value);
+  const next = (Number.isFinite(current) ? current : 0) + delta;
+  debtAmountInput.value = formatInputARS(next);
+});
+
+debtForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  debtFormError.textContent = '';
+
+  const person = debtPersonInput.value.trim();
+  if (!person) {
+    debtFormError.textContent = 'Ingresá el nombre de la persona.';
+    debtPersonInput.focus();
+    return;
+  }
+
+  const amount = parseARSAmount(debtAmountInput.value);
+  if (!Number.isFinite(amount) || amount <= 0) {
+    debtFormError.textContent = 'Ingresá un monto válido mayor a 0.';
+    debtAmountInput.focus();
+    return;
+  }
+
+  const date = debtDateInput.value;
+  if (!isValidISODate(date)) {
+    debtFormError.textContent = 'Elegí una fecha calendario válida.';
+    return;
+  }
+
+  const note = debtNoteInput.value.trim();
+  if (!Array.isArray(state.debts)) state.debts = [];
+
+  let toastMsg;
+  if (editingDebtId) {
+    const idx = state.debts.findIndex((d) => d.id === editingDebtId);
+    if (idx !== -1) {
+      state.debts[idx] = {
+        ...state.debts[idx],
+        direction: modalDebtDir,
+        person,
+        amount,
+        date,
+        note,
+      };
+    }
+    toastMsg = 'Deuda actualizada';
+  } else {
+    state.debts.push({
+      id: generateId(),
+      direction: modalDebtDir,
+      person,
+      amount,
+      date,
+      note,
+      status: 'pending',
+      settledAt: null,
+      settledTxId: null,
+      createdAt: new Date().toISOString(),
+    });
+    toastMsg = modalDebtDir === 'receivable' ? 'Deuda a tu favor guardada' : 'Deuda por pagar guardada';
+  }
+
+  if (debtFilter === 'settled') {
+    debtFilter = 'pending';
+  }
+  closeDebtModal();
+  persistAndRender(toastMsg);
+});
+
+debtDeleteBtn.addEventListener('click', () => {
+  if (!editingDebtId) return;
+  state.debts = (state.debts || []).filter((d) => d.id !== editingDebtId);
+  closeDebtModal();
+  persistAndRender('Deuda eliminada');
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeTxModal();
     closeCapModal();
+    closeDebtModal();
   }
 });
 

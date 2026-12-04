@@ -224,16 +224,41 @@ button {
   background: var(--surface-muted);
 }
 
-.privacy-btn {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.privacy-btn,
+.header-action-btn {
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
 }
 
-.privacy-btn.active {
+.privacy-btn.active,
+.header-action-btn.active {
   color: var(--accent);
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+
+@media (max-width: 390px) {
+  .top-header {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 6px;
+  }
+
+  .brand-pill span:last-child {
+    font-size: 14px;
+  }
+
+  .month-label-btn {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
 }
 
 /* Main Content */
@@ -542,6 +567,104 @@ button {
 
 .hero-card.invest-hero {
   background: var(--invest-hero-bg);
+}
+
+.hero-card.debt-hero {
+  background: linear-gradient(145deg, #111827 0%, #312E81 48%, #7C2D12 100%);
+}
+
+/* Debts List */
+.debt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.debt-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 14px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.debt-card.settled {
+  opacity: 0.78;
+}
+
+.debt-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+}
+
+.debt-card-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.debt-person-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.debt-person {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.debt-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.debt-badge.receivable {
+  background: var(--income-soft);
+  color: var(--income);
+}
+
+.debt-badge.payable {
+  background: var(--expense-soft);
+  color: var(--expense);
+}
+
+.debt-amount {
+  font-size: 17px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.debt-amount.receivable {
+  color: var(--income);
+}
+
+.debt-amount.payable {
+  color: var(--expense);
+}
+
+.debt-card-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.debt-card-actions .btn {
+  min-height: 38px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-radius: 11px;
+  flex: 1;
 }
 
 .metric-value.invest,

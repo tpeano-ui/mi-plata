@@ -39,17 +39,25 @@
         </button>
       </div>
 
-      <button id="privacy-toggle-btn" class="icon-btn privacy-btn" type="button" aria-label="Ocultar o mostrar montos" title="Ocultar montos">
-        <svg id="privacy-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-          <circle cx="12" cy="12" r="3"></circle>
-        </svg>
-        <svg id="privacy-icon-closed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-          <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-          <line x1="1" y1="1" x2="23" y2="23"></line>
-        </svg>
-      </button>
+      <div class="header-actions">
+        <button id="privacy-toggle-btn" class="icon-btn privacy-btn" type="button" aria-label="Ocultar o mostrar montos" title="Ocultar montos">
+          <svg id="privacy-icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <svg id="privacy-icon-closed" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+            <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+            <line x1="1" y1="1" x2="23" y2="23"></line>
+          </svg>
+        </button>
+        <button id="settings-header-btn" class="icon-btn header-action-btn" type="button" data-tab="settings" aria-label="Ajustes" title="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main id="main-content" class="main-content" aria-live="polite"></main>
@@ -74,6 +82,15 @@
           </svg>
           <span>Movimientos</span>
         </button>
+        <button class="tab-btn" type="button" data-tab="debts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 3h5v5"></path>
+            <path d="M8 21H3v-5"></path>
+            <path d="M21 3l-7 7"></path>
+            <path d="M3 21l7-7"></path>
+          </svg>
+          <span>Deudas</span>
+        </button>
         <button class="tab-btn" type="button" data-tab="investments">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
@@ -86,13 +103,6 @@
             <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
           </svg>
           <span>Ahorro</span>
-        </button>
-        <button class="tab-btn" type="button" data-tab="settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-          <span>Ajustes</span>
         </button>
       </div>
     </nav>
@@ -232,6 +242,83 @@
         <button id="cap-reset-month-btn" class="btn btn-secondary btn-block hidden" type="button">
           Usar el techo predeterminado en este mes
         </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Debt -->
+  <div id="debt-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="debt-modal-title" inert>
+    <div class="modal-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h2 id="debt-modal-title" class="sheet-title">Nueva deuda</h2>
+        <button id="debt-modal-close" class="icon-btn" type="button" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="debt-form" class="form-stack" novalidate>
+        <div>
+          <span class="field-label">Tipo de deuda</span>
+          <div class="segmented two-col" role="group" aria-label="Tipo de deuda">
+            <button type="button" class="segmented-btn active" data-debt-dir="receivable">Me deben</button>
+            <button type="button" class="segmented-btn" data-debt-dir="payable">Debo</button>
+          </div>
+          <p id="debt-dir-hint" class="origin-hint">
+            Cuando la marques como <strong>Cobrada</strong>, se sumará a tu dinero del mes.
+          </p>
+        </div>
+
+        <div>
+          <label class="field-label" for="debt-person">Persona</label>
+          <input
+            id="debt-person"
+            class="text-input"
+            type="text"
+            maxlength="80"
+            placeholder="Ej: Juan, Mamá, Sofía..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div>
+          <label class="field-label" for="debt-amount">Monto en ARS</label>
+          <div class="amount-input-wrap">
+            <span class="currency-prefix">$</span>
+            <input
+              id="debt-amount"
+              class="amount-input tabular"
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              autocomplete="off"
+            />
+          </div>
+          <div class="quick-chips">
+            <button type="button" class="quick-chip" data-debt-add="1000">+$1.000</button>
+            <button type="button" class="quick-chip" data-debt-add="5000">+$5.000</button>
+            <button type="button" class="quick-chip" data-debt-add="10000">+$10.000</button>
+            <button type="button" class="quick-chip" data-debt-add="50000">+$50.000</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="debt-date">Fecha</label>
+          <input id="debt-date" class="text-input" type="date" required />
+        </div>
+
+        <div>
+          <label class="field-label" for="debt-note">Motivo / nota (opcional)</label>
+          <input id="debt-note" class="text-input" type="text" maxlength="140" placeholder="Ej: Asado, entradas, préstamo..." />
+        </div>
+
+        <div id="debt-form-error" class="form-error"></div>
+
+        <button id="debt-submit-btn" class="btn btn-income btn-block" type="submit">Guardar deuda</button>
+        <button id="debt-delete-btn" class="btn btn-danger-soft btn-block hidden" type="button">Eliminar deuda</button>
       </form>
     </div>
   </div>

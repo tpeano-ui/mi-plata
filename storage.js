@@ -28,6 +28,46 @@ export function createDefaultState() {
     },
     monthCaps: {},
     transactions: [],
+    debts: [],
+  };
+}
+
+function normalizeDebt(debt) {
+  if (!debt || typeof debt !== 'object') return null;
+  const direction =
+    debt.direction === 'receivable'
+      ? 'receivable'
+      : debt.direction === 'payable'
+        ? 'payable'
+        : null;
+  const amount = Number(debt.amount);
+  const person = typeof debt.person === 'string' ? debt.person.trim().slice(0, 80) : '';
+  if (!direction || !person || !Number.isFinite(amount) || amount <= 0) return null;
+
+  const date = isValidISODate(debt.date) ? debt.date : getLocalDateISO();
+  const status = debt.status === 'settled' ? 'settled' : 'pending';
+  const settledAt =
+    status === 'settled' && isValidISODate(debt.settledAt)
+      ? debt.settledAt
+      : status === 'settled'
+        ? date
+        : null;
+  const settledTxId =
+    status === 'settled' && typeof debt.settledTxId === 'string' && debt.settledTxId.trim()
+      ? debt.settledTxId
+      : null;
+
+  return {
+    id: typeof debt.id === 'string' && debt.id.trim() ? debt.id : generateId(),
+    direction,
+    person,
+    amount: roundARS(amount),
+    note: typeof debt.note === 'string' ? debt.note.slice(0, 140) : '',
+    date,
+    status,
+    settledAt,
+    settledTxId,
+    createdAt: typeof debt.createdAt === 'string' ? debt.createdAt : new Date().toISOString(),
   };
 }
 
@@ -100,6 +140,12 @@ function normalizeState(raw) {
   if (Array.isArray(raw.transactions)) {
     base.transactions = raw.transactions
       .map(normalizeTransaction)
+      .filter(Boolean);
+  }
+
+  if (Array.isArray(raw.debts)) {
+    base.debts = raw.debts
+      .map(normalizeDebt)
       .filter(Boolean);
   }
 
@@ -197,7 +243,7 @@ export function parseAndValidateBackup(jsonText) {
   }
 
   const candidate = parsed.data && typeof parsed.data === 'object' ? parsed.data : parsed;
-  if (!Array.isArray(candidate.transactions) && !candidate.settings) {
+  if (!Array.isArray(candidate.transactions) && !candidate.settings && !Array.isArray(candidate.debts)) {
     throw new Error('El archivo no corresponde a un respaldo de Mi Plata.');
   }
 
